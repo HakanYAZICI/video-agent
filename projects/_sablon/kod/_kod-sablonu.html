@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kod sahnesi şablonu</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0d12; overflow: hidden; }
+  canvas { display: block; }
+  body.onizleme { display: grid; place-items: center; }
+  body.onizleme canvas { max-width: 100vw; max-height: 100vh; }
+  #bilgi { position: fixed; left: 8px; bottom: 6px; font: 12px/1.4 ui-monospace, Menlo, monospace; color: #8a93a6; }
+</style>
+</head>
+<body>
+<canvas id="tuval"></canvas>
+<div id="bilgi"></div>
+<script>
+// video-lab KOD SAHNESİ ŞABLONU
+// Kopyala: projects/<marka>/<proje>/kod/S03_v1.html  ·  Çek: node scripts/kod_render.cjs projects/<marka>/<proje>/kod/S03_v1.html
+// Sözleşme: window.SURE, window.kare(t), window.HAZIR (ayrıntı: docs/kod-hatti.md)
+// Kurallar: her şey t'nin saf fonksiyonu (kareler arasında durum yok); Math.random yerine rng(tohum);
+// ilk karede hareket var (kanca); Türkçe büyük harf toLocaleUpperCase('tr-TR') ile; ekrandaki yazıda tire yok.
+// Tarayıcıda açınca döngüyle oynar: boşluk durdurur, oklar kare kare ilerletir, ?t=1.5 tek kareyi gösterir.
+
+// ============================== SAHNE (bir sahne için değiştirilecek kısım) ==============================
+const SURE = 4.5;   // saniye: shots.csv sure_sn + 0,5 sn kırpma payı
+const RENK = {
+  zemin: '#0E1116', leke: '#1B2333', vurgu: '#FF5A36', yazi: '#F5F3EE', ikincil: '#AEB6C6',
+};
+const METIN = {
+  etiket: 'Video Lab',                       // üst satır, Türkçe kurala göre büyük harfe çevrilir
+  baslik: ['Kodla çizilen', 'ilk sahne'],    // satır satır; bir kartta en çok 6 kelime
+  alt: 'Kredi harcamadan, saniyeler içinde',
+};
+const YAZI_TIPI = '"Inter", "Helvetica Neue", Arial, "DejaVu Sans", sans-serif';
+const BUYUK_HARF_ORANI = 0.727;   // yazı tipinin büyük harf yüksekliği / punto (Inter 0.727, Helvetica 0.717)
+
+// Zaman çizelgesi (saniye): her vuruş bir şeyi değiştirir. Eksi değer, hareketin ilk kareden önce başladığı
+// anlamına gelir: ilk kare boş ya da durgun değil, hareketin ortasındadır (kanca kuralı).
+const VURUS = {
+  cizgi: -0.25,    // vurgu çizgisi ilk karede uzamakta
+  etiket: -0.05,
+  baslik: -0.12,   // ilk kelime ilk karede maskenin içinden yükselmekte, diğerleri sırayla gelir
+  alt: 1.20,
+};
+
+// ============================== MOTOR (genelde değişmez) ==============================
+const parametre = new URLSearchParams(location.search);
+const W = Number(parametre.get('w')) || 1080;
+const H = Number(parametre.get('h')) || 1920;
+const U = Math.min(W, H) / 1080;   // 1080 genişliğe göre ölçek birimi
+const tuval = document.getElementById('tuval');
+tuval.width = W;
+tuval.height = H;
+const g = tuval.getContext('2d');
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ilerleme = (t, bas, sure) => clamp((t - bas) / sure);
+const EASE = {
+  out: (k) => 1 - Math.pow(1 - k, 3),
+  inOut: (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2),
+  // hafif taşma ile oturma (s 1.0 ≈ %4, 1.7 ≈ %10)
+  geri: (k, s = 1.2) => 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2),
+};
+function rng(tohum) {
+  let s = tohum >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const buyuk = (s) => s.toLocaleUpperCase('tr-TR');
+// Punto: istenen büyük harf yüksekliğinden (telefon için 1080 genişlikte en az 28 px)
+const punto = (buyukHarfPx) => buyukHarfPx / BUYUK_HARF_ORANI;
+
+// Tohumlu veri bir kez kurulur, her karede aynı kalır
+const TOZ = (() => {
+  const r = rng(7);
+  return Array.from({ length: 70 }, () => ({ x: r(), y: r(), z: 0.3 + r() * 0.7, faz: r() * Math.PI * 2 }));
+})();
+
+function zemin(t) {
+  g.fillStyle = RENK.zemin;
+  g.fillRect(0, 0, W, H);
+  const lekeler = [
+    { x: 0.25 + 0.08 * Math.sin(t * 0.8), y: 0.32 + 0.05 * Math.cos(t * 0.6), r: 0.8, renk: RENK.leke },
+    { x: 0.80 + 0.06 * Math.cos(t * 0.7), y: 0.70 + 0.04 * Math.sin(t * 0.9), r: 0.6, renk: 'rgba(255, 90, 54, 0.16)' },
+  ];
+  for (const l of lekeler) {
+    const gr = g.createRadialGradient(l.x * W, l.y * H, 0, l.x * W, l.y * H, l.r * W);
+    gr.addColorStop(0, l.renk);
+    gr.addColorStop(1, 'rgba(14, 17, 22, 0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, W, H);
+  }
+  // Toz: derindeki yavaş, öndeki hızlı (paralaks)
+  g.fillStyle = RENK.yazi;
+  for (const p of TOZ) {
+    const y = (((p.y - t * 0.035 * p.z) % 1) + 1) % 1;
+    const x = p.x + 0.01 * Math.sin(t * 1.3 + p.faz);
+    g.globalAlpha = 0.12 + 0.3 * p.z;
+    g.beginPath();
+    g.arc(x * W, y * H, (1.2 + 2.2 * p.z) * U, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.globalAlpha = 1;
+}
+
+// Kelimeler maskenin içinden sırayla yükselir. Maske Türkçe işaretler için yukarıda ve aşağıda pay bırakır (İ, Ğ, Ş, Ç).
+function kelimeKelime(satirlar, merkezY, puntoPx, bas, t) {
+  g.font = `800 ${puntoPx}px ${YAZI_TIPI}`;
+  g.textBaseline = 'alphabetic';
+  const satirAraligi = puntoPx * 1.08;
+  const ustY = merkezY - ((satirlar.length - 1) * satirAraligi) / 2;
+  let sira = 0;
+  satirlar.forEach((satir, si) => {
+    const taban = ustY + si * satirAraligi + puntoPx * BUYUK_HARF_ORANI / 2;
+    const kelimeler = satir.split(' ');
+    const bosluk = g.measureText(' ').width;
+    const genislikler = kelimeler.map((k) => g.measureText(k).width);
+    const toplam = genislikler.reduce((a, b) => a + b, 0) + bosluk * (kelimeler.length - 1);
+    let x = (W - toplam) / 2;
+    g.save();
+    g.beginPath();
+    g.rect(0, taban - puntoPx * 1.02, W, puntoPx * 1.32);
+    g.clip();
+    kelimeler.forEach((kelime, ki) => {
+      const k = ilerleme(t, bas + sira * 0.09, 0.6);
+      const kayma = (1 - EASE.geri(k)) * puntoPx * 1.05;
+      g.globalAlpha = clamp(k * 4);
+      g.fillStyle = RENK.yazi;
+      g.fillText(kelime, x, taban + kayma);
+      x += genislikler[ki] + bosluk;
+      sira += 1;
+    });
+    g.restore();
+  });
+  g.globalAlpha = 1;
+  return { ust: ustY - puntoPx * BUYUK_HARF_ORANI / 2, alt: ustY + (satirlar.length - 1) * satirAraligi + puntoPx * BUYUK_HARF_ORANI / 2 };
+}
+
+function kare(t) {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  zemin(t);
+
+  // Kamera: ilk karede biraz yakından başlar ve hızla geri çekilerek oturur (kanca enerjisi),
+  // sonra sahne sonuna kadar çok yavaş yaklaşır (hiçbir kare donmaz)
+  const yakinlik = lerp(1.14, 1.0, EASE.out(ilerleme(t, -0.1, 1.9))) + 0.03 * EASE.inOut(clamp(t / SURE));
+  g.translate(W / 2, H * 0.45);
+  g.scale(yakinlik, yakinlik);
+  g.translate(-W / 2, -H * 0.45);
+
+  const baslikPunto = punto(78 * U);      // büyük harf yüksekliği 78 px
+  const kutu = kelimeKelime(METIN.baslik, H * 0.45, baslikPunto, VURUS.baslik, t);
+
+  // Vurgu çizgisi: ilk karede soldan kayarak uzar, üstünden bir ışık geçer
+  const kc = EASE.out(ilerleme(t, VURUS.cizgi, 0.7));
+  const cizgiG = 220 * U * kc;
+  const cizgiY = kutu.ust - 150 * U;
+  g.fillStyle = RENK.vurgu;
+  g.fillRect(W / 2 - 110 * U, cizgiY, cizgiG, 8 * U);
+  const isik = ilerleme(t, 0.9, 0.8);
+  if (isik > 0 && isik < 1) {
+    const ix = W / 2 - 110 * U + lerp(-40, 260, isik) * U;
+    const gr = g.createLinearGradient(ix - 40 * U, 0, ix + 40 * U, 0);
+    gr.addColorStop(0, 'rgba(255,255,255,0)');
+    gr.addColorStop(0.5, 'rgba(255,255,255,0.75)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr;
+    g.fillRect(W / 2 - 110 * U, cizgiY, cizgiG, 8 * U);
+  }
+
+  // Etiket: büyük harf, geniş aralık, büyük harf yüksekliği 29 px (telefon alt sınırı 28)
+  const ke = EASE.out(ilerleme(t, VURUS.etiket, 0.5));
+  const aralik = 0.18 * punto(29 * U);   // harf aralığı son harften sonra da eklenir, ortalamada yarısı geri alınır
+  g.font = `600 ${punto(29 * U)}px ${YAZI_TIPI}`;
+  g.letterSpacing = `${aralik}px`;
+  g.textAlign = 'center';
+  g.globalAlpha = ke;
+  g.fillStyle = RENK.vurgu;
+  g.fillText(buyuk(METIN.etiket), W / 2 + aralik / 2, cizgiY - 40 * U + (1 - ke) * 20 * U);
+  g.letterSpacing = '0px';
+
+  // Alt satır: 32 px büyük harf yüksekliği, ikincil renk (kontrast 4.5:1 üstü)
+  const ka = EASE.out(ilerleme(t, VURUS.alt, 0.6));
+  g.font = `500 ${punto(32 * U)}px ${YAZI_TIPI}`;
+  g.globalAlpha = ka;
+  g.fillStyle = RENK.ikincil;
+  g.fillText(METIN.alt, W / 2, kutu.alt + 110 * U + (1 - ka) * 24 * U);
+  g.textAlign = 'start';
+  g.globalAlpha = 1;
+}
+
+// ============================== SÖZLEŞME VE ÖNİZLEME ==============================
+window.SURE = SURE;
+window.kare = kare;
+window.HAZIR = document.fonts.load(`800 100px ${YAZI_TIPI}`).then(() => document.fonts.ready);
+
+if (!window.KOD_RENDER) {
+  document.body.classList.add('onizleme');
+  const bilgi = document.getElementById('bilgi');
+  const sabit = parametre.get('t');
+  window.HAZIR.then(() => {
+    if (sabit !== null) { kare(Number(sabit)); bilgi.textContent = `t=${Number(sabit).toFixed(2)} sn`; return; }
+    let t = 0, onceki = null, durdu = false;
+    const FPS = 30;
+    addEventListener('keydown', (e) => {
+      if (e.code === 'Space') { durdu = !durdu; e.preventDefault(); }
+      if (e.code === 'ArrowRight') { durdu = true; t = Math.min(SURE, t + 1 / FPS); }
+      if (e.code === 'ArrowLeft') { durdu = true; t = Math.max(0, t - 1 / FPS); }
+    });
+    const dongu = (an) => {
+      if (onceki !== null && !durdu) t = (t + (an - onceki) / 1000) % SURE;
+      onceki = an;
+      kare(t);
+      bilgi.textContent = `${t.toFixed(2)} / ${SURE} sn · boşluk: durdur · oklar: kare kare`;
+      requestAnimationFrame(dongu);
+    };
+    requestAnimationFrame(dongu);
+  });
+}
+</script>
+</body>
+</html>

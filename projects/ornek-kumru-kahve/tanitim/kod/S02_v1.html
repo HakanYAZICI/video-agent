@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kumru Kahve S02 üç imza kahve</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #F3E9DA; overflow: hidden; }
+  canvas { display: block; }
+  body.onizleme { display: grid; place-items: center; }
+  body.onizleme canvas { max-width: 100vw; max-height: 100vh; }
+  #bilgi { position: fixed; left: 8px; bottom: 6px; font: 12px/1.4 ui-monospace, Menlo, monospace; color: #6E5A4B; }
+</style>
+<script src="/brands/marka.js"></script>
+<script src="/brands/ornek-kumru-kahve/kod/kumru.js"></script>
+</head>
+<body>
+<canvas id="tuval"></canvas>
+<div id="bilgi"></div>
+<script>
+// S02 NEDEN BİZ: üç kâğıt kart sırayla oturur (ürünler marka.json'dan)
+const SURE = 6.5;
+const K = kumruKur('ornek-kumru-kahve');
+const METIN = { etiket: 'Üç imza kahve' };
+const VURUS = { etiket: -0.1, kartlar: [-0.15, 1.35, 2.85], vurguSure: 1.5 };
+
+// İkonlar: 120 px kutuya çizilir, (x, y) sol üst
+function ikon(tur, x, y, s, renk) {
+  const { g, U } = K;
+  const u = s / 120;
+  g.save();
+  g.translate(x, y); g.scale(u, u);
+  g.strokeStyle = renk; g.fillStyle = renk;
+  g.lineWidth = 7; g.lineCap = 'round'; g.lineJoin = 'round';
+  if (tur === 0) {          // filtre: koni ve damla, altta sürahi
+    g.beginPath(); g.moveTo(22, 16); g.lineTo(98, 16); g.lineTo(70, 56); g.lineTo(50, 56); g.closePath(); g.stroke();
+    g.beginPath(); g.arc(60, 70, 5, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.moveTo(32, 84); g.lineTo(88, 84); g.lineTo(84, 110); g.lineTo(36, 110); g.closePath(); g.stroke();
+  } else if (tur === 1) {   // cezve: gövde ve uzun sap
+    g.beginPath(); g.moveTo(26, 44); g.lineTo(70, 44); g.lineTo(76, 104); g.lineTo(20, 104); g.closePath(); g.stroke();
+    g.beginPath(); g.moveTo(70, 56); g.lineTo(112, 40); g.stroke();
+    g.beginPath(); g.moveTo(36, 30); g.quadraticCurveTo(30, 20, 38, 10); g.stroke();
+    g.beginPath(); g.moveTo(54, 30); g.quadraticCurveTo(48, 20, 56, 10); g.stroke();
+  } else {                  // soğuk demleme: bardak, buz ve pipet
+    g.beginPath(); g.moveTo(30, 30); g.lineTo(90, 30); g.lineTo(82, 110); g.lineTo(38, 110); g.closePath(); g.stroke();
+    g.strokeRect(44, 54, 16, 16); g.strokeRect(62, 66, 16, 16);
+    g.beginPath(); g.moveTo(70, 30); g.lineTo(84, 6); g.stroke();
+  }
+  g.restore();
+}
+
+function kare(t) {
+  const { g, W, H, U, M, ilerleme, EASE, R } = K;
+  K.zemin(t);
+  const z = 1 + 0.02 * EASE.inOut(K.clamp(t / SURE));
+  g.translate(W / 2, H * 0.5); g.scale(z, z); g.translate(-W / 2, -H * 0.5);
+
+  const ke = EASE.out(ilerleme(t, VURUS.etiket, 0.6));
+  K.etiket(METIN.etiket, W / 2, H * 0.2 + (1 - ke) * 16 * U, 30, R('accent'), ke);
+
+  const kw = 900 * U, kh = 300 * U, ara = 44 * U;
+  const ust = H * 0.5 - (3 * kh + 2 * ara) / 2 + 40 * U;
+  M.urunler.slice(0, 3).forEach((u, i) => {
+    const bas = VURUS.kartlar[i];
+    const k = ilerleme(t, bas, 0.8);
+    if (k <= 0) return;
+    const x = (W - kw) / 2 + (1 - EASE.geri(k, 1.1)) * W * 0.9;
+    const y = ust + i * (kh + ara);
+    // Kart: kâğıt zemin, ince kenar, hafif gölge
+    g.save();
+    g.shadowColor = 'rgba(42, 24, 16, 0.10)'; g.shadowBlur = 40 * U; g.shadowOffsetY = 14 * U;
+    g.fillStyle = R('paper');
+    g.beginPath(); g.roundRect(x, y, kw, kh, 28 * U); g.fill();
+    g.restore();
+    g.strokeStyle = R('line'); g.lineWidth = 1.5 * U;
+    g.beginPath(); g.roundRect(x, y, kw, kh, 28 * U); g.stroke();
+    // Sıradaki kart gelene kadar kiremit sol şerit vurgusu
+    const aktif = t >= bas && t < bas + VURUS.vurguSure;
+    const kv = aktif ? EASE.out(ilerleme(t, bas + 0.3, 0.4)) : 0;
+    if (kv > 0) {
+      g.save(); g.beginPath(); g.roundRect(x, y, kw, kh, 28 * U); g.clip();
+      g.fillStyle = R('accent'); g.fillRect(x, y, 12 * U * kv, kh); g.restore();
+    }
+    ikon(i, x + 60 * U, y + (kh - 140 * U) / 2, 140 * U, R('accent'));
+    const tx = x + 250 * U;
+    g.fillStyle = R('muted');
+    g.font = M.font(800, M.punto(24 * U));
+    g.letterSpacing = `${0.18 * M.punto(24 * U)}px`;
+    g.fillText(String(i + 1).padStart(2, '0'), tx, y + 92 * U);
+    g.letterSpacing = '0px';
+    g.fillStyle = R('ink');
+    g.font = M.font2(700, M.punto2(58 * U));
+    g.fillText(u.ad, tx, y + 172 * U);
+    g.fillStyle = R('muted');
+    g.font = M.font(500, M.punto(30 * U));
+    g.fillText(u.kisa, tx, y + 232 * U);
+  });
+}
+
+window.SURE = SURE;
+window.kare = kare;
+window.HAZIR = K.hazir;
+K.onizleme(SURE, kare);
+</script>
+</body>
+</html>

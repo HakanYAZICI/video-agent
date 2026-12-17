@@ -1,0 +1,16 @@
+# Büyük medya dosyaları sürüm kontrolüne girmez
+projects/**/renders/*
+projects/**/audio/*
+projects/**/edit/*
+!projects/*/**/.gitkeep
+# şablon ve örnek proje depoda kalır
+!projects/_sablon/audio/efektler.csv
+!projects/ornek-kumru-kahve/**
+**/_kareler/
+__pycache__/
+.DS_Store
+# kutuphane_getir.sh ile yeniden indirilebilir
+vendor/js/
+node_modules/
+ciktilar/*
+!ciktilar/.gitkeep

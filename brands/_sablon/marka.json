@@ -1,0 +1,35 @@
+{
+  "ad": "{{AD}}",
+  "slug": "{{SLUG}}",
+  "site": "{{SITE}}",
+  "cikarim": { "tarih": "{{TARIH}}", "kaynak": "", "not": "" },
+  "renk": {
+    "ink":   { "hex": "", "rol": "Ana yazı ve koyu renk" },
+    "accent": { "hex": "", "rol": "Vurgu" },
+    "paper": { "hex": "#ffffff", "rol": "Kart zemini" },
+    "warm":  { "hex": "", "rol": "Sahne zemini" },
+    "muted": { "hex": "", "rol": "İkincil yazı" },
+    "line":  { "hex": "", "rol": "Çizgi" }
+  },
+  "ek_renk": {},
+  "kontrast": {},
+  "yazi_tipi": {
+    "aile": "",
+    "yedek": "Inter, \"Helvetica Neue\", Arial, \"DejaVu Sans\", sans-serif",
+    "lisans": "",
+    "dosyalar": [],
+    "buyuk_harf_orani": 0.727,
+    "agirlik": { "baslik": 700, "etiket": 700, "govde": 400 },
+    "harf_araligi_em": { "baslik": -0.02, "etiket": 0.12, "govde": 0 },
+    "satir_yuksekligi": { "baslik": 1.15, "govde": 1.6 }
+  },
+  "logo": {
+    "tam":    { "dosya": "logo/", "oran": 1, "rol": "" },
+    "isaret": { "dosya": "logo/", "oran": 1, "rol": "" }
+  },
+  "ses_tonu": { "slogan": "", "cagrilar": [], "hitap": "siz", "ton": "" },
+  "iletisim": { "telefon": "", "instagram": "", "site": "", "adres": "" },
+  "urunler": [],
+  "kitleler": [],
+  "fiyat_politikasi": ""
+}

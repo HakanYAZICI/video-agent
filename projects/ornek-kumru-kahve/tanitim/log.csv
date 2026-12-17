@@ -1,0 +1,4 @@
+tarih,shot_id,tur,dosya,surum,model,higgsfield_id,prompt_dosyasi,url,kredi,sonuc,neden
+2026-12-16T07:17:15Z,S01,video,renders/S01_v1.mp4,v1,kod,,kod/S01_v1.html,,0,,kod render 1080x1920 30fps
+2026-12-16T07:17:31Z,S02,video,renders/S02_v1.mp4,v1,kod,,kod/S02_v1.html,,0,,kod render 1080x1920 30fps
+2026-12-16T07:17:43Z,S03,video,renders/S03_v1.mp4,v1,kod,,kod/S03_v1.html,,0,,kod render 1080x1920 30fps

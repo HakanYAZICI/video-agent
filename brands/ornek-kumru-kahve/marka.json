@@ -1,0 +1,147 @@
+{
+  "ad": "Kumru Kahve",
+  "slug": "ornek-kumru-kahve",
+  "ornek": true,
+  "site": "(hayali örnek marka, sitesi yok)",
+  "cikarim": {
+    "tarih": "2026-12-16",
+    "kaynak": "elle",
+    "not": "Video Lab ile gelen hayali örnek marka. Gerçek bir işletme değildir."
+  },
+  "renk": {
+    "ink": {
+      "hex": "#2A1810",
+      "rol": "Ana yazı, koyu zemin (espresso)"
+    },
+    "accent": {
+      "hex": "#B5482A",
+      "rol": "Vurgu, işaret, çağrı düğmesi (kiremit)"
+    },
+    "paper": {
+      "hex": "#FFFBF5",
+      "rol": "Kart zemini"
+    },
+    "warm": {
+      "hex": "#F3E9DA",
+      "rol": "Sahne zemini (süt köpüğü)"
+    },
+    "muted": {
+      "hex": "#6E5A4B",
+      "rol": "İkincil yazı"
+    },
+    "line": {
+      "hex": "#E0D2BE",
+      "rol": "Çizgi, kart kenarı"
+    }
+  },
+  "ek_renk": {
+    "krema": "#E9D4B4",
+    "yesil": "#5B6B4A"
+  },
+  "kontrast": {
+    "ink/warm": 14.1,
+    "muted/warm": 5.4,
+    "paper/accent": 5.2,
+    "accent/warm": 4.5,
+    "ink/paper": 16.5
+  },
+  "yazi_tipi": {
+    "aile": "Manrope",
+    "yedek": "Inter, \"Helvetica Neue\", Arial, \"DejaVu Sans\", sans-serif",
+    "lisans": "SIL OFL 1.1 (vendor/fonts/manrope@5.3.0/LICENSE)",
+    "dosyalar": [
+      {
+        "yol": "/vendor/fonts/manrope@5.3.0/manrope-latin-wght-normal.woff2",
+        "agirlik": "200 800",
+        "unicode": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+      },
+      {
+        "yol": "/vendor/fonts/manrope@5.3.0/manrope-latin-ext-wght-normal.woff2",
+        "agirlik": "200 800",
+        "unicode": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+      }
+    ],
+    "buyuk_harf_orani": 0.72,
+    "agirlik": {
+      "baslik": 700,
+      "etiket": 800,
+      "govde": 500
+    },
+    "harf_araligi_em": {
+      "baslik": -0.02,
+      "etiket": 0.18,
+      "govde": 0
+    },
+    "satir_yuksekligi": {
+      "baslik": 1.1,
+      "govde": 1.5
+    },
+    "ikinci": {
+      "aile": "Playfair Display",
+      "rol": "Büyük başlıklar ve yazı logosu",
+      "yedek": "Georgia, \"Times New Roman\", serif",
+      "lisans": "SIL OFL 1.1 (vendor/fonts/playfair-display@5.2.8/LICENSE)",
+      "dosyalar": [
+        {
+          "yol": "/vendor/fonts/playfair-display@5.2.8/playfair-display-latin-wght-normal.woff2",
+          "agirlik": "400 900",
+          "unicode": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        },
+        {
+          "yol": "/vendor/fonts/playfair-display@5.2.8/playfair-display-latin-ext-wght-normal.woff2",
+          "agirlik": "400 900",
+          "unicode": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        }
+      ],
+      "buyuk_harf_orani": 0.708
+    }
+  },
+  "logo": {
+    "isaret": {
+      "dosya": "logo/kumru-isaret.svg",
+      "oran": 1.0,
+      "rol": "Yuvarlak kiremit rozet, içinde buharı tüten fincan. Açılış, kapanış, profil görseli."
+    }
+  },
+  "yazi_logosu": {
+    "metin": "Kumru Kahve",
+    "yazi_tipi": "ikinci",
+    "agirlik": 700,
+    "renk": "ink",
+    "not": "Yazı logosu dosya değil, Playfair Display 700 ile kodda yazılır."
+  },
+  "ses_tonu": {
+    "slogan": "Güne bir fincan iyilik.",
+    "cagrilar": [
+      "Bugün bir kahveye bekleriz",
+      "Sıcak bir mola için uğrayın"
+    ],
+    "hitap": "siz",
+    "ton": "sıcak, sakin, mahalle kahvecisi samimiyeti; abartısız"
+  },
+  "iletisim": {
+    "telefon": "",
+    "instagram": "",
+    "site": "",
+    "adres": ""
+  },
+  "urunler": [
+    {
+      "ad": "Filtre kahve",
+      "kisa": "Her sabah taze demlenir"
+    },
+    {
+      "ad": "Türk kahvesi",
+      "kisa": "Közde, bakır cezvede"
+    },
+    {
+      "ad": "Soğuk demleme",
+      "kisa": "18 saat bekler, yumuşak içim"
+    }
+  ],
+  "kitleler": [
+    "işe giderken kahve alan mahalle sakinleri",
+    "hafta sonu oturup kitap okuyanlar"
+  ],
+  "fiyat_politikasi": "Videoda fiyat yazılmaz (örnek marka)."
+}

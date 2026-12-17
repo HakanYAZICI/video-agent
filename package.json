@@ -1,0 +1,8 @@
+{
+  "name": "video-lab",
+  "private": true,
+  "description": "Kod hattı için tek bağımlılık: sahneleri bilgisayardaki Chrome/Edge ile kare kare çeken playwright-core.",
+  "dependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

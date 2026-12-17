@@ -1,0 +1,28 @@
+{
+  "baslik": "Video Agent eğitimi",
+  "aciklama": "Kısa dersler: ilk videodan aylık içerik planına, notla düzeltmeden sisteme yeni özellik eklemeye. Her ders 5-12 dakika, her derste kopyalayıp Claude'a yapıştıracağın hazır mesajlar var.",
+  "moduller": [
+    { "ad": "Başlangıç", "dersler": [
+      { "id": "01-nasil-calisir", "baslik": "Video Agent nasıl çalışır", "sure": 5 },
+      { "id": "02-ilk-video", "baslik": "İlk videon, adım adım", "sure": 12 }
+    ]},
+    { "ad": "Üretim", "dersler": [
+      { "id": "03-iyi-istek", "baslik": "İyi bir istek nasıl yazılır", "sure": 8 },
+      { "id": "04-geri-bildirim", "baslik": "Not verme, düzeltme ve kural videosu", "sure": 8 },
+      { "id": "05-ses", "baslik": "Müzik, seslendirme ve efektler", "sure": 7 }
+    ]},
+    { "ad": "Planlama", "dersler": [
+      { "id": "06-icerik-plani", "baslik": "Aylık içerik planı", "sure": 12 },
+      { "id": "07-takvim", "baslik": "Özel günler ve kampanya takvimi", "sure": 7 },
+      { "id": "08-tek-isten-cok-icerik", "baslik": "Tek işten çok içerik", "sure": 6 }
+    ]},
+    { "ad": "Ajans ve ekip", "dersler": [
+      { "id": "09-coklu-marka", "baslik": "Birden fazla müşteriyle çalışmak", "sure": 8 }
+    ]},
+    { "ad": "Geliştirme", "dersler": [
+      { "id": "10-ozellik-ekleme", "baslik": "Sisteme sonradan özellik eklemek", "sure": 10 }
+    ]}
+  ],
+  "promptlar": "promptlar",
+  "sablonlar": ["sablonlar/icerik-plani.md", "sablonlar/haftalik-rutin.md"]
+}

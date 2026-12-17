@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kumru Kahve açılış ve kapanış kartı</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #F3E9DA; overflow: hidden; }
+  canvas { display: block; }
+  body.onizleme { display: grid; place-items: center; }
+  body.onizleme canvas { max-width: 100vw; max-height: 100vh; }
+  #bilgi { position: fixed; left: 8px; bottom: 6px; font: 12px/1.4 ui-monospace, Menlo, monospace; color: #6E5A4B; }
+</style>
+<script src="/brands/marka.js"></script>
+<script src="/brands/ornek-kumru-kahve/kod/kumru.js"></script>
+</head>
+<body>
+<canvas id="tuval"></canvas>
+<div id="bilgi"></div>
+<script>
+// KUMRU KAHVE AÇILIŞ / KAPANIŞ KARTI (hayali örnek marka; yeni bir marka için başlangıç noktası)
+// İşaret rozeti ölçeklenerek girer, yazı logosu soldan sağa açılır, slogan ve çağrı gelir.
+// Yeni markaya uyarlarken: kumru.js'i markanın kod/ klasörüne kopyala, kumruKur('<slug>') yap, METIN'i değiştir.
+// Çek: node scripts/kod_render.cjs brands/ornek-kumru-kahve/kod/acilis.html --cikti brands/ornek-kumru-kahve/ornek/acilis.mp4
+
+const SURE = 5.0;
+const K = kumruKur('ornek-kumru-kahve');
+const METIN = {
+  ust: 'Mahallenin kahvecisi',
+  // slogan ve çağrı marka.json'dan (ses_tonu.slogan, ses_tonu.cagrilar[0])
+};
+const VURUS = { isaret: -0.15, logo: 0.55, ust: 1.25, slogan: 1.6, cagri: 2.4 };
+
+function kare(t) {
+  const { g, W, H, U, M, ilerleme, EASE, R } = K;
+  K.zemin(t);
+
+  // Kamera: çok yavaş yaklaşma, hiçbir kare donmaz
+  const z = 1 + 0.025 * EASE.inOut(K.clamp(t / SURE));
+  g.translate(W / 2, H * 0.45); g.scale(z, z); g.translate(-W / 2, -H * 0.45);
+
+  const cy = H * 0.40;
+  const cap = 300 * U;
+  const ki = ilerleme(t, VURUS.isaret, 0.9);
+  // Rozetin arkasında yayılan halka (kanca: ilk karede hareket)
+  const kh = EASE.out5(ilerleme(t, VURUS.isaret, 1.4));
+  g.strokeStyle = R('accent');
+  g.lineWidth = 3 * U;
+  g.globalAlpha = (1 - kh) * 0.6;
+  g.beginPath(); g.arc(W / 2, cy, cap * 0.5 + kh * 260 * U, 0, Math.PI * 2); g.stroke();
+  g.globalAlpha = 1;
+  K.isaret(W / 2, cy, cap, ki);
+  // Rozetin üstünden yükselen ince buhar
+  K.buhar(t, W / 2, cy - cap * 0.55, 220 * U, R('accent'), 7, K.clamp(ki * 1.5) * 0.7);
+
+  const logoTaban = cy + cap * 0.5 + 170 * U;
+  K.yaziLogo(W / 2, logoTaban, 92, ilerleme(t, VURUS.logo, 0.9), R('ink'));
+
+  const ku = EASE.out(ilerleme(t, VURUS.ust, 0.6));
+  K.etiket(METIN.ust, W / 2, cy - cap * 0.5 - 330 * U + (1 - ku) * 18 * U, 28, R('muted'), ku);
+
+  // Slogan: ince çizgi + italik olmayan Playfair
+  const ks = EASE.out(ilerleme(t, VURUS.slogan, 0.7));
+  g.fillStyle = R('accent');
+  g.fillRect(W / 2 - 60 * U * ks, logoTaban + 70 * U, 120 * U * ks, 5 * U);
+  g.font = M.font(500, M.punto(40 * U));
+  g.textAlign = 'center';
+  g.globalAlpha = ks;
+  g.fillStyle = R('muted');
+  g.fillText(M.ses_tonu.slogan, W / 2, logoTaban + 170 * U + (1 - ks) * 20 * U);
+  g.globalAlpha = 1;
+
+  // Çağrı düğmesi: hafif taşmayla oturur, sonra yavaş nabız
+  const kc = ilerleme(t, VURUS.cagri, 0.7);
+  if (kc > 0) {
+    const s = EASE.geri(kc, 1.4) * (1 + 0.015 * Math.sin((t - VURUS.cagri) * 4));
+    const metin = M.ses_tonu.cagrilar[0];
+    g.font = M.font(700, M.punto(36 * U));
+    const bw = g.measureText(metin).width + 110 * U, bh = 116 * U;
+    const by = H * 0.74;
+    g.save();
+    g.translate(W / 2, by); g.scale(s, s);
+    g.fillStyle = R('accent');
+    g.beginPath(); g.roundRect(-bw / 2, -bh / 2, bw, bh, bh / 2); g.fill();
+    g.fillStyle = R('paper');
+    g.textBaseline = 'middle';
+    g.fillText(metin, 0, 3 * U);
+    g.restore();
+  }
+  g.textAlign = 'left';
+  g.textBaseline = 'alphabetic';
+}
+
+window.SURE = SURE;
+window.kare = kare;
+window.HAZIR = K.hazir;
+K.onizleme(SURE, kare);
+</script>
+</body>
+</html>

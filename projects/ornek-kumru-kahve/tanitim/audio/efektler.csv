@@ -1,0 +1,10 @@
+zaman,tur,seviye_db,tohum,not
+0.15,yukselen,-16,1,açılış gerilimi
+S01+1.2,darbe,-12,1,başlık oturur
+S02-0.25,vus,-13,1,kartlara geçiş
+S02+0.6,pop,-14,1,1. kart
+S02+1.6,pop,-14,2,2. kart
+S02+2.6,pop,-14,3,3. kart
+S03-0.25,vus,-13,2,kapanışa geçiş
+S03+0.8,cikartma,-12,1,rozet
+S03+2.2,cift-zil,-14,1,logo açılır
